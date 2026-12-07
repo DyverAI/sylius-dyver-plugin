@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Analyses the plugin with the demo store's PHPStan and autoloader (start it with `docker/dev up sylius`).
+set -e
+exec docker exec dyver-sylius-php-1 sh -c 'cd /srv/sylius && vendor/bin/phpstan analyse -c /srv/dyver-plugin/phpstan.neon --memory-limit=1G "$@"' phpstan "$@"

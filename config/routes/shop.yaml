@@ -1,0 +1,23 @@
+dyver_sylius_dyver_store:
+  path: /dyver/v1/store
+  methods: [GET]
+  controller: Dyver\SyliusDyverPlugin\Controller\CatalogController::store
+  defaults: { _dyver_signed: true }
+
+dyver_sylius_dyver_categories:
+  path: /dyver/v1/categories
+  methods: [GET]
+  controller: Dyver\SyliusDyverPlugin\Controller\CatalogController::categories
+  defaults: { _dyver_signed: true }
+
+dyver_sylius_dyver_schema:
+  path: /dyver/v1/schema
+  methods: [GET]
+  controller: Dyver\SyliusDyverPlugin\Controller\CatalogController::schema
+  defaults: { _dyver_signed: true }
+
+dyver_sylius_dyver_upsert:
+  path: /dyver/v1/upsert
+  methods: [POST]
+  controller: Dyver\SyliusDyverPlugin\Controller\CatalogController::upsert
+  defaults: { _dyver_signed: true }

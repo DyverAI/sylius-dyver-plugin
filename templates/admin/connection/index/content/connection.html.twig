@@ -1,0 +1,131 @@
+{% set connection = hookable_metadata.context.connection|default(null) %}
+{% set languages = hookable_metadata.context.languages|default([]) %}
+{% set stats = hookable_metadata.context.stats|default(null) %}
+{% set stats_error = hookable_metadata.context.stats_error|default(null) %}
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <h2 class="page-title">{{ 'dyver_sylius_dyver.ui.dyver'|trans }}</h2>
+        <div class="text-secondary mt-1">{{ 'dyver_sylius_dyver.ui.intro'|trans }}</div>
+    </div>
+</div>
+<div class="page-body">
+    <div class="container-xl">
+        <div class="card" style="max-width: 48rem">
+            {% if connection %}
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <span class="badge bg-green me-2"></span>{{ 'dyver_sylius_dyver.ui.connected_to'|trans({'%customer%': connection.customerName}) }}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-4">{{ 'dyver_sylius_dyver.ui.store_url'|trans }}</dt><dd class="col-8">{{ connection.storeUrl }}</dd>
+                        <dt class="col-4">{{ 'dyver_sylius_dyver.ui.languages'|trans }}</dt>
+                        <dd class="col-8">
+                            {% for language in languages %}
+                                {{ language.name }}{% if language.main %} <span class="text-secondary">({{ 'dyver_sylius_dyver.ui.main_language'|trans }})</span>{% endif %}{% if not loop.last %}, {% endif %}
+                            {% else %}–{% endfor %}
+                        </dd>
+                        <dt class="col-4">{{ 'dyver_sylius_dyver.ui.connected_at'|trans }}</dt><dd class="col-8">{{ connection.connectedAt|date('Y-m-d H:i') }}</dd>
+                        <dt class="col-4">{{ 'dyver_sylius_dyver.ui.last_request'|trans }}</dt>
+                        <dd class="col-8">{{ connection.lastRequestAt ? connection.lastRequestAt|date('Y-m-d H:i') : 'dyver_sylius_dyver.ui.never'|trans }}</dd>
+                    </dl>
+                </div>
+                {% if stats %}
+                    <div class="card-body border-top">
+                        <div class="row text-center">
+                            <div class="col">
+                                <div class="h1 mb-0">{{ stats.products.accepted }}</div>
+                                <div class="text-secondary">{{ 'dyver_sylius_dyver.ui.products_from_dyver'|trans }}</div>
+                            </div>
+                            <div class="col">
+                                <div class="h1 mb-0 {{ stats.products.refused ? 'text-danger' }}">{{ stats.products.refused }}</div>
+                                <div class="text-secondary">{{ 'dyver_sylius_dyver.ui.refused'|trans }}</div>
+                            </div>
+                            {% if stats.products.pending %}
+                                <div class="col">
+                                    <div class="h1 mb-0">{{ stats.products.pending }}</div>
+                                    <div class="text-secondary">{{ 'dyver_sylius_dyver.ui.waiting_for_store'|trans }}</div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="text-secondary text-center small mt-3">
+                            {{ 'dyver_sylius_dyver.ui.last_product_sent'|trans({'%date%': stats.lastPushedAt ? stats.lastPushedAt|date('Y-m-d H:i') : 'dyver_sylius_dyver.ui.none_yet'|trans}) }}
+                        </div>
+                    </div>
+                    {% if stats.recent is not empty %}
+                        <div class="card-header border-top"><h3 class="card-title">{{ 'dyver_sylius_dyver.ui.recently_sent'|trans }}</h3></div>
+                        <div class="table-responsive">
+                            <table class="table table-vcenter card-table">
+                                <thead>
+                                    <tr><th>{{ 'dyver_sylius_dyver.ui.product'|trans }}</th><th>{{ 'dyver_sylius_dyver.ui.code'|trans }}</th><th>{{ 'dyver_sylius_dyver.ui.status'|trans }}</th><th>{{ 'dyver_sylius_dyver.ui.sent'|trans }}</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for push in stats.recent %}
+                                        <tr>
+                                            <td>
+                                                {% if push.productId %}
+                                                    <a href="{{ path('sylius_admin_product_update', {id: push.productId}) }}">{{ push.name ?: push.key }}</a>
+                                                {% else %}
+                                                    <span class="text-secondary">{{ 'dyver_sylius_dyver.ui.not_created'|trans }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><code>{{ push.key }}</code></td>
+                                            <td>
+                                                {% if push.state == 'refused' %}
+                                                    <span class="badge bg-red-lt" title="{{ push.reasons|join('\n') }}">{{ 'dyver_sylius_dyver.ui.refused'|trans }}</span>
+                                                    <div class="small text-danger mt-1">{{ push.reasons|first }}</div>
+                                                {% elseif push.state == 'pending' %}
+                                                    <span class="badge bg-secondary-lt">{{ 'dyver_sylius_dyver.ui.pending'|trans }}</span>
+                                                {% elseif push.enabled %}
+                                                    <span class="badge bg-green-lt">{{ 'dyver_sylius_dyver.ui.enabled'|trans }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-yellow-lt">{{ 'dyver_sylius_dyver.ui.draft'|trans }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-secondary">{{ push.pushedAt|date('Y-m-d H:i') }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                {% elseif stats_error %}
+                    <div class="card-body border-top text-secondary">
+                        {{ 'dyver_sylius_dyver.ui.stats_unavailable'|trans({'%reason%': stats_error}) }}
+                    </div>
+                {% endif %}
+                <div class="card-footer">
+                    <form method="post" action="{{ path('dyver_sylius_dyver_admin_connection_disconnect') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('dyver_disconnect') }}">
+                        <button type="submit" class="btn btn-outline-danger">{{ 'dyver_sylius_dyver.ui.disconnect'|trans }}</button>
+                    </form>
+                </div>
+            {% else %}
+                <form method="post" action="{{ path('dyver_sylius_dyver_admin_connection_connect') }}">
+                    <div class="card-header"><h3 class="card-title">{{ 'dyver_sylius_dyver.ui.connect_this_store'|trans }}</h3></div>
+                    <div class="card-body">
+                        <ol class="mb-4">
+                            <li>{{ 'dyver_sylius_dyver.ui.connect_step_create_key'|trans|raw }}</li>
+                            <li>{{ 'dyver_sylius_dyver.ui.connect_step_paste_key'|trans|raw }}</li>
+                        </ol>
+                        <div class="mb-3">
+                            <label class="form-label required" for="dyver_key">{{ 'dyver_sylius_dyver.ui.connection_key'|trans }}</label>
+                            <input class="form-control" id="dyver_key" name="key" required autocomplete="off" placeholder="dyv_conn_…">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label required" for="dyver_store_url">{{ 'dyver_sylius_dyver.ui.store_url'|trans }}</label>
+                            <input class="form-control" id="dyver_store_url" name="store_url" required value="{{ hookable_metadata.context.suggested_store_url }}">
+                            <div class="form-hint">{{ 'dyver_sylius_dyver.ui.store_url_hint'|trans }}</div>
+                        </div>
+                        <input type="hidden" name="_token" value="{{ csrf_token('dyver_connect') }}">
+                    </div>
+                    <div class="card-footer d-flex justify-content-between align-items-center">
+                        <span class="text-secondary small">{{ 'dyver_sylius_dyver.ui.dyver_url'|trans({'%url%': hookable_metadata.context.dyver_url}) }}</span>
+                        <button type="submit" class="btn btn-primary">{{ 'dyver_sylius_dyver.ui.connect'|trans }}</button>
+                    </div>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>

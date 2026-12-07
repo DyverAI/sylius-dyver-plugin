@@ -1,0 +1,8 @@
+/vendor/
+/var/
+/composer.lock
+/.phpunit.result.cache
+/.phpunit.cache/
+/phpunit.xml
+/tests/TestApplication/.env.local
+/tests/TestApplication/.env.*.local

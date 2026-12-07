@@ -1,0 +1,9 @@
+imports:
+  - { resource: '@DyverSyliusDyverPlugin/config/config.yaml' }
+
+dyver_sylius_dyver:
+  api_url: 'http://dyver.test'
+
+doctrine:
+  orm:
+    enable_native_lazy_objects: true

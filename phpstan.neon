@@ -1,0 +1,8 @@
+includes:
+  - %rootDir%/../phpstan-doctrine/extension.neon
+
+parameters:
+  level: max
+  paths:
+    - src
+  tmpDir: /tmp/phpstan-dyver

@@ -1,0 +1,34 @@
+dyver_sylius_dyver:
+  ui:
+    dyver: Dyver
+    intro: Enrich this store's products with Dyver and send them back here as drafts.
+    connected_to: Connected to Dyver (%customer%)
+    store_url: Store URL
+    languages: Languages
+    main_language: main
+    connected_at: Connected
+    last_request: Last request from Dyver
+    never: never
+    products_from_dyver: Products from Dyver
+    waiting_for_store: Waiting for the store
+    last_product_sent: 'Last product sent: %date%'
+    none_yet: none yet
+    recently_sent: Recently sent
+    stats_unavailable: 'Dyver could not be reached for what it sent: %reason%'
+    product: Product
+    code: Code
+    status: Status
+    sent: Sent
+    not_created: not created
+    refused: Refused
+    pending: Waiting
+    enabled: Enabled
+    draft: Draft
+    disconnect: Disconnect
+    connect_this_store: Connect this store
+    connect_step_create_key: In Dyver, open <strong>Account › Channels › Sylius</strong> and click <strong>Create connection key</strong>.
+    connect_step_paste_key: Paste the key below and click <strong>Connect</strong>.
+    connection_key: Connection key
+    store_url_hint: The public address Dyver calls this store on. Dyver must be able to reach it from the internet.
+    connect: Connect
+    dyver_url: 'Dyver: %url%'

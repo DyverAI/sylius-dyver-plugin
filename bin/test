@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+# Runs PHPUnit against Sylius's test application in a throwaway PHP container, using the demo store's
+# MySQL (start it with `docker/dev up sylius`). `bin/test init` installs dependencies and resets the
+# test database with the default fixtures; run it once, and again after a migration changes.
+set -e
+cd "$(dirname "$0")/.."
+run() {
+  docker run --rm -i --network dyver_dyver-net \
+    -v "$PWD:/srv/plugin" -v dyver-sylius-composer-cache:/root/.composer/cache -w /srv/plugin \
+    -e DATABASE_URL='mysql://root@sylius-mysql/dyver_sylius_dyver_plugin_%kernel.environment%?serverVersion=8.4&charset=utf8mb4' \
+    -e PHP_DATE_TIMEZONE=UTC ghcr.io/sylius/sylius-php:8.5-alpine sh -c "$@"
+}
+if [ "$1" = init ]; then
+  run 'composer install --no-interaction && APP_ENV=test composer database-reset'
+  exit 0
+fi
+run 'vendor/bin/phpunit "$@"' phpunit "$@"

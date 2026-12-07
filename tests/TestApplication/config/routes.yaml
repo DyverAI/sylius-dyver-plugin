@@ -1,0 +1,6 @@
+dyver_sylius_dyver_admin:
+  resource: '@DyverSyliusDyverPlugin/config/routes/admin.yaml'
+  prefix: '/%sylius_admin.path_name%'
+
+dyver_sylius_dyver_shop:
+  resource: '@DyverSyliusDyverPlugin/config/routes/shop.yaml'

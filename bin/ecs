@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Checks the Sylius coding standard in a throwaway PHP container; `bin/ecs --fix` applies it. Needs `bin/test init` once.
+set -e
+cd "$(dirname "$0")/.."
+exec docker run --rm -v "$PWD:/srv/plugin" -w /srv/plugin -e PHP_DATE_TIMEZONE=UTC ghcr.io/sylius/sylius-php:8.5-alpine sh -c 'vendor/bin/ecs check "$@"' ecs "$@"

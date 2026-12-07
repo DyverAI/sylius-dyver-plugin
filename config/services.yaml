@@ -1,0 +1,71 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    bind:
+      string $defaultLocale: '%locale%'
+
+  Dyver\SyliusDyverPlugin\Connection\SecretBox:
+    arguments:
+      $kernelSecret: '%kernel.secret%'
+
+  Dyver\SyliusDyverPlugin\Connection\ConnectionStore: ~
+
+  Dyver\SyliusDyverPlugin\Connection\StoreIdentity: ~
+
+  Dyver\SyliusDyverPlugin\Connection\DyverClient:
+    arguments:
+      $apiUrl: '%dyver_sylius_dyver.api_url%'
+
+  Dyver\SyliusDyverPlugin\EventListener\SignedRequestListener:
+    arguments:
+      $cache: '@cache.app'
+
+  Dyver\SyliusDyverPlugin\Menu\AdminMenuListener: ~
+
+  Dyver\SyliusDyverPlugin\Catalog\StoreReader:
+    arguments:
+      $channelRepository: '@sylius.repository.channel'
+
+  Dyver\SyliusDyverPlugin\Catalog\TaxonReader: ~
+
+  Dyver\SyliusDyverPlugin\Catalog\SellingLocales: ~
+
+  Dyver\SyliusDyverPlugin\Catalog\DyverProducts: ~
+
+  Dyver\SyliusDyverPlugin\Catalog\SchemaReader:
+    arguments:
+      $attributeRepository: '@sylius.repository.product_attribute'
+      $optionRepository: '@sylius.repository.product_option'
+
+  Dyver\SyliusDyverPlugin\Catalog\Upsert\ImageImporter:
+    arguments:
+      $imageFactory: '@sylius.factory.product_image'
+      $uploader: '@sylius.uploader.image'
+      $httpClient: '@dyver_sylius_dyver.public_http_client'
+
+  # Image links come from pages anyone can write, so they must never reach the store's own network.
+  dyver_sylius_dyver.public_http_client:
+    class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
+    arguments: ['@http_client']
+
+  Dyver\SyliusDyverPlugin\Catalog\Upsert\ProductUpserter:
+    arguments:
+      $productRepository: '@sylius.repository.product'
+      $variantRepository: '@sylius.repository.product_variant'
+      $attributeRepository: '@sylius.repository.product_attribute'
+      $optionRepository: '@sylius.repository.product_option'
+      $optionValueRepository: '@sylius.repository.product_option_value'
+      $taxonRepository: '@sylius.repository.taxon'
+      $productFactory: '@sylius.factory.product'
+      $variantFactory: '@sylius.factory.product_variant'
+      $attributeValueFactory: '@sylius.factory.product_attribute_value'
+      $productTaxonFactory: '@sylius.factory.product_taxon'
+      $slugGenerator: '@sylius.generator.slug'
+
+  Dyver\SyliusDyverPlugin\Controller\CatalogController:
+    public: true
+
+  Dyver\SyliusDyverPlugin\Controller\ConnectionController:
+    public: true
+    tags: ['controller.service_arguments']

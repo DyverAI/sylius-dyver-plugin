@@ -1,0 +1,14 @@
+dyver_sylius_dyver_admin_connection:
+  path: /dyver
+  methods: [GET]
+  controller: Dyver\SyliusDyverPlugin\Controller\ConnectionController::show
+
+dyver_sylius_dyver_admin_connection_connect:
+  path: /dyver/connect
+  methods: [POST]
+  controller: Dyver\SyliusDyverPlugin\Controller\ConnectionController::connect
+
+dyver_sylius_dyver_admin_connection_disconnect:
+  path: /dyver/disconnect
+  methods: [POST]
+  controller: Dyver\SyliusDyverPlugin\Controller\ConnectionController::disconnect

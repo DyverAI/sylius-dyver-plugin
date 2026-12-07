@@ -1,0 +1,13 @@
+{% extends '@SyliusAdmin/shared/layout/base.html.twig' %}
+
+{% block title %}{{ 'dyver_sylius_dyver.ui.dyver'|trans }} {{ parent() }}{% endblock %}
+
+{% block body %}
+    {% hook ['dyver_sylius_dyver.admin.connection.index', 'sylius_admin.common.index'] with {
+        connection,
+        languages,
+        stats,
+        suggested_store_url,
+        dyver_url,
+    } %}
+{% endblock %}

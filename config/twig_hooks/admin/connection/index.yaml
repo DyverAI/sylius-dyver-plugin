@@ -1,0 +1,10 @@
+sylius_twig_hooks:
+  hooks:
+    'dyver_sylius_dyver.admin.connection.index.content':
+      header:
+        enabled: false
+      grid:
+        enabled: false
+      connection:
+        template: '@DyverSyliusDyverPlugin/admin/connection/index/content/connection.html.twig'
+        priority: 100

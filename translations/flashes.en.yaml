@@ -1,0 +1,5 @@
+dyver_sylius_dyver:
+  connected: Connected to Dyver (%customer%).
+  connect_failed: 'Dyver could not connect this store: %reason%'
+  disconnected: Disconnected from Dyver. Dyver can no longer read or write this store.
+  disconnect_not_sent: 'Dyver could not be told: %reason% Disconnect the store in Dyver as well.'
