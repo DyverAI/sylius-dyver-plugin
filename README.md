@@ -16,12 +16,9 @@ https.
 
 ```bash
 composer require dyver/sylius-dyver-plugin
-bin/console doctrine:migrations:migrate
 ```
 
-With Symfony Flex, the Flex recipe registers the bundle and adds
-`config/packages/dyver_sylius_dyver.yaml` and `config/routes/dyver_sylius_dyver.yaml`. Without
-Flex, do that by hand. Register the bundle in `config/bundles.php`:
+Register the bundle in `config/bundles.php`:
 
 ```php
 Dyver\SyliusDyverPlugin\DyverSyliusDyverPlugin::class => ['all' => true],
@@ -34,7 +31,7 @@ imports:
   - { resource: '@DyverSyliusDyverPlugin/config/config.yaml' }
 ```
 
-and import its routes in `config/routes/dyver_sylius_dyver.yaml`:
+import its routes in `config/routes/dyver_sylius_dyver.yaml`:
 
 ```yaml
 dyver_sylius_dyver_admin:
@@ -43,6 +40,12 @@ dyver_sylius_dyver_admin:
 
 dyver_sylius_dyver_shop:
   resource: '@DyverSyliusDyverPlugin/config/routes/shop.yaml'
+```
+
+and create the plugin's tables:
+
+```bash
+bin/console doctrine:migrations:migrate
 ```
 
 ## Connect the store
